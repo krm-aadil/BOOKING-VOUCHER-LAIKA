@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editable Hotel Confirmation Voucher - Laika Travels</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Hide edit fields in preview mode */
+        .preview-mode .edit-field {
+            display: none;
+        }
+        /* Hide preview spans in edit mode */
+        .edit-mode .preview-field {
+            display: none;
+        }
+        /* Control visibility of instructions */
+        .edit-mode #previewInstructions, .edit-mode #printBtnContainer { display: none; }
+        .preview-mode #editInstructions, .preview-mode #toggleModeBtn { display: none; }
+
+        @media print {
+            body {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .no-print {
+                display: none;
+            }
+            /* Ensure text is visible when printing */
+            .preview-field {
+                display: inline-block !important;
+            }
+            .edit-field {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <div class="container mx-auto p-4 sm:p-8 max-w-4xl">
+        <!-- Control Panel -->
+        <div class="bg-white p-4 rounded-lg shadow-lg mb-4 no-print text-center">
+             <div id="editInstructions">
+                <h3 class="text-lg font-bold text-gray-800">Fillable Voucher</h3>
+                <p class="text-sm text-gray-600">Enter the booking details in the fields below. Click "Preview & Print" when you are ready.</p>
+            </div>
+             <div id="previewInstructions" style="display: none;">
+                <h3 class="text-lg font-bold text-gray-800">Preview Mode</h3>
+                <p class="text-sm text-gray-600">Review the voucher. You can now print it or go back to editing.</p>
+            </div>
+            <div class="mt-4">
+                 <button id="toggleModeBtn" class="bg-green-800 text-white font-bold py-2 px-6 rounded-lg hover:bg-green-900 transition duration-300">
+                    Preview & Print
+                </button>
+                 <button id="editModeBtn" style="display:none;" class="bg-gray-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-gray-700 transition duration-300">
+                    Back to Edit
+                </button>
+            </div>
+        </div>
+
+
+        <div id="voucherContainer" class="bg-white shadow-lg rounded-lg overflow-hidden edit-mode">
+            <header class="bg-green-800 text-white p-6 md:flex justify-between items-center">
+                <div>
+                    <h1 class="text-3xl font-bold tracking-tight">LAIKA TRAVELS</h1>
+                    <p class="text-sm text-green-200">Your Trusted Partner in Sri Lankan Journeys</p>
+                </div>
+                <div class="text-left md:text-right mt-4 md:mt-0">
+                    <p class="text-sm">Phone: +94 77 243 6969</p>
+                    <p class="text-sm">Email: kamza@laika-travels.com</p>
+                    <p class="text-sm">Web: www.laika-travels.com</p>
+                </div>
+            </header>
+
+            <main class="p-6">
+                <div class="text-center mb-6">
+                    <h2 class="text-2xl font-semibold text-gray-800 border-b-2 border-gray-200 pb-2">HOTEL CONFIRMATION VOUCHER</h2>
+                </div>
+
+                <!-- Voucher Info -->
+                <div class="flex justify-between items-start mb-6 text-sm">
+                    <div>
+                        <span class="font-semibold text-gray-600">Voucher No:</span>
+                        <span class="preview-field" data-id="voucherNo"></span>
+                        <input type="text" data-id="voucherNo" class="edit-field border-b-2 w-32 ml-2" placeholder="e.g., LT-H2025-101">
+                    </div>
+                    <div>
+                        <span class="font-semibold text-gray-600">Issued On:</span>
+                        <span class="preview-field" data-id="issuedOn"></span>
+                        <input type="text" data-id="issuedOn" class="edit-field border-b-2 w-32 ml-2" placeholder="e.g., 17 Oct 2025">
+                    </div>
+                </div>
+
+                <!-- Hotel & Guest Details -->
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                    <div class="border border-gray-200 rounded-lg p-4">
+                        <h3 class="text-lg font-semibold text-green-800 mb-2">Hotel Details</h3>
+                        <p class="font-bold text-gray-800">
+                            <span class="preview-field" data-id="hotelName"></span>
+                            <input type="text" data-id="hotelName" class="edit-field w-full font-bold" placeholder="Hotel Name">
+                        </p>
+                        <p class="text-gray-600">
+                            <span class="preview-field" data-id="hotelAddress"></span>
+                            <input type="text" data-id="hotelAddress" class="edit-field w-full mt-1" placeholder="Hotel Address, Street, City">
+                        </p>
+                        <p class="text-gray-600">
+                            <span class="preview-field" data-id="hotelContact"></span>
+                            <input type="text" data-id="hotelContact" class="edit-field w-full mt-1" placeholder="Hotel Contact Number">
+                        </p>
+                    </div>
+                    <div class="border border-gray-200 rounded-lg p-4">
+                        <h3 class="text-lg font-semibold text-green-800 mb-2">Guest Details</h3>
+                        <p class="font-bold text-gray-800">
+                            <span class="preview-field" data-id="guestName"></span>
+                            <input type="text" data-id="guestName" class="edit-field w-full font-bold" placeholder="Lead Guest Name (e.g., Mr. John Doe)">
+                        </p>
+                        <p class="text-gray-600">
+                            <span class="preview-field" data-id="guestCount"></span>
+                            <input type="text" data-id="guestCount" class="edit-field w-full mt-1" placeholder="e.g., 2 Adults, 1 Child">
+                        </p>
+                        <p class="text-gray-600">
+                             <span class="preview-field" data-id="guestNationality"></span>
+                            <input type="text" data-id="guestNationality" class="edit-field w-full mt-1" placeholder="Guest Nationality">
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Booking Summary Table -->
+                <h3 class="text-lg font-semibold text-green-800 mb-3">Booking Summary</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <!-- Table structure remains the same, but cells contain inputs -->
+                         <thead class="bg-gray-50">
+                            <tr>
+                                <th class="p-3 font-semibold text-sm text-gray-600 border border-gray-200">Check-In Date</th>
+                                <th class="p-3 font-semibold text-sm text-gray-600 border border-gray-200">Check-Out Date</th>
+                                <th class="p-3 font-semibold text-sm text-gray-600 border border-gray-200">No. of Nights</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="bg-white">
+                                <td class="p-2 border border-gray-200">
+                                    <span class="preview-field p-1" data-id="checkIn"></span>
+                                    <input type="text" data-id="checkIn" class="edit-field w-full p-1" placeholder="e.g., 20 Nov 2025">
+                                </td>
+                                <td class="p-2 border border-gray-200">
+                                    <span class="preview-field p-1" data-id="checkOut"></span>
+                                    <input type="text" data-id="checkOut" class="edit-field w-full p-1" placeholder="e.g., 22 Nov 2025">
+                                </td>
+                                <td class="p-2 border border-gray-200">
+                                    <span class="preview-field p-1" data-id="numNights"></span>
+                                    <input type="text" data-id="numNights" class="edit-field w-full p-1" placeholder="e.g., 2">
+                                </td>
+                            </tr>
+                        </tbody>
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="p-3 font-semibold text-sm text-gray-600 border border-gray-200">Room Type</th>
+                                <th class="p-3 font-semibold text-sm text-gray-600 border border-gray-200">No. of Rooms</th>
+                                <th class="p-3 font-semibold text-sm text-gray-600 border border-gray-200">Meal Plan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="bg-white">
+                               <td class="p-2 border border-gray-200">
+                                    <span class="preview-field p-1" data-id="roomType"></span>
+                                    <input type="text" data-id="roomType" class="edit-field w-full p-1" placeholder="e.g., Deluxe Double Room">
+                                </td>
+                                <td class="p-2 border border-gray-200">
+                                    <span class="preview-field p-1" data-id="numRooms"></span>
+                                    <input type="text" data-id="numRooms" class="edit-field w-full p-1" placeholder="e.g., 1">
+                                </td>
+                                <td class="p-2 border border-gray-200">
+                                    <span class="preview-field p-1" data-id="mealPlan"></span>
+                                    <input type="text" data-id="mealPlan" class="edit-field w-full p-1" placeholder="e.g., Bed & Breakfast">
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                 <!-- Inclusions -->
+                <div class="mt-6 border border-gray-200 rounded-lg p-4">
+                    <h3 class="text-lg font-semibold text-green-800 mb-2">Inclusions</h3>
+                    <ul class="list-disc list-inside text-gray-600 space-y-1">
+                        <li>Accommodation in the specified room category.</li>
+                        <li>Meal plan as mentioned above.</li>
+                        <li>All applicable government taxes and service charges.</li>
+                        <li>
+                            <span class="preview-field" data-id="otherInclusions"></span>
+                            <input type="text" data-id="otherInclusions" class="edit-field w-full" placeholder="Add any other inclusions here">
+                        </li>
+                    </ul>
+                </div>
+
+
+                <!-- Notes -->
+                <div class="mt-6">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-2">Important Notes</h3>
+                     <div class="text-sm text-gray-600 bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-r-lg">
+                        <p class="font-semibold mb-2">For the Guest:</p>
+                        <p class="mb-2">Please present a printed copy of this voucher and a valid photo identification (Passport/ID) upon check-in.</p>
+                        <p>Any extras or services not mentioned in the inclusions are to be settled directly with the hotel upon check-out.</p>
+                        <p class="mt-4 font-semibold mb-2">For the Hotel:</p>
+                        <p class="font-bold">Payment for all specified charges will be settled by a Laika Travels representative in person upon guest arrival.</p>
+                    </div>
+                </div>
+
+            </main>
+
+            <footer class="text-center p-6 mt-6 border-t border-gray-200">
+                 <p class="text-gray-800 font-semibold">We wish you a pleasant stay!</p>
+                <p class="text-gray-500 text-sm mt-2">This is a computer-generated voucher and does not require a signature.</p>
+            </footer>
+
+        </div>
+         <div id="printBtnContainer" class="text-center mt-6 no-print">
+            <button onclick="window.print()" class="bg-red-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-red-700 transition duration-300">
+                Print Voucher
+            </button>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const voucherContainer = document.getElementById('voucherContainer');
+            const toggleModeBtn = document.getElementById('toggleModeBtn');
+            const editModeBtn = document.getElementById('editModeBtn');
+            const editInstructions = document.getElementById('editInstructions');
+            const previewInstructions = document.getElementById('previewInstructions');
+            const printBtnContainer = document.getElementById('printBtnContainer');
+
+            const allEditFields = document.querySelectorAll('.edit-field');
+            const allPreviewFields = document.querySelectorAll('.preview-field');
+            
+            // Set today's date automatically
+            const issuedOnField = document.querySelector('input[data-id="issuedOn"]');
+            if(issuedOnField) {
+                const today = new Date();
+                const options = { day: 'numeric', month: 'short', year: 'numeric' };
+                issuedOnField.value = today.toLocaleDateString('en-GB', options);
+            }
+
+            const switchToPreview = () => {
+                allEditFields.forEach(input => {
+                    const id = input.dataset.id;
+                    const previewElement = document.querySelector(`.preview-field[data-id="${id}"]`);
+                    if (previewElement) {
+                        previewElement.textContent = input.value || 'N/A';
+                    }
+                });
+
+                voucherContainer.classList.remove('edit-mode');
+                voucherContainer.classList.add('preview-mode');
+
+                toggleModeBtn.style.display = 'none';
+                editInstructions.style.display = 'none';
+
+                editModeBtn.style.display = 'inline-block';
+                previewInstructions.style.display = 'block';
+                printBtnContainer.style.display = 'block';
+            };
+
+            const switchToEdit = () => {
+                voucherContainer.classList.remove('preview-mode');
+                voucherContainer.classList.add('edit-mode');
+                
+                toggleModeBtn.style.display = 'inline-block';
+                editInstructions.style.display = 'block';
+
+                editModeBtn.style.display = 'none';
+                previewInstructions.style.display = 'none';
+                printBtnContainer.style.display = 'none';
+            };
+
+            toggleModeBtn.addEventListener('click', switchToPreview);
+            editModeBtn.addEventListener('click', switchToEdit);
+        });
+    </script>
+</body>
+</html>
+
